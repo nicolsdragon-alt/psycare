@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documentação UML - PsyCare</title>
+    <!-- Importando Mermaid.js para renderizar os diagramas -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #2c7be5;
+            --bg-color: #f4f6f8;
+            --text-color: #333;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        header h1 { margin: 0; font-size: 2.5rem; }
+        header p { margin-top: 10px; opacity: 0.9; }
+
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .section {
+            background: var(--card-bg);
+            padding: 30px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        h2 {
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 10px;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+
+        .diagram-container {
+            display: flex;
+            justify-content: center;
+            overflow-x: auto;
+            padding: 20px 0;
+            background: #fafafa;
+            border: 1px solid #eee;
+            border-radius: 4px;
+        }
+
+        .legend {
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #666;
+            font-style: italic;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #888;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>PsyCare</h1>
+        <p>Documentação de Arquitetura e Modelagem UML</p>
+    </header>
+
+    <div class="container">
+
+        <!-- 1. Diagrama de Casos de Uso -->
+        <div class="section">
+            <h2>1. Diagrama de Casos de Uso</h2>
+            <p>Este diagrama ilustra as interações entre os atores (Psicólogo, Paciente, Administrador) e as funcionalidades do sistema.</p>
+            
+            <div class="diagram-container">
+                <div class="mermaid">
+                    usecaseDiagram
+                    actor "Psicólogo" as Psicologo
+                    actor "Paciente" as Paciente
+                    actor "Sistema" as Sistema
+
+                    package "Módulo Clínico" {
+                        usecase "Gerenciar Prontuário" as UC1
+                        usecase "Realizar Anamnese" as UC2
+                        usecase "Evolução Clínica" as UC3
+                    }
+
+                    package "Módulo Administrativo" {
+                        usecase "Agendar Consulta" as UC4
+                        usecase "Gerenciar Financeiro" as UC5
+                        usecase "Emitir Recibo" as UC6
+                    }
+
+                    package "Módulo de Acesso" {
+                        usecase "Login/Logout" as UC7
+                        usecase "Recuperar Senha" as UC8
+                    }
+
+                    Psicologo --> UC1
+                    Psicologo --> UC2
+                    Psicologo --> UC3
+                    Psicologo --> UC4
+                    Psicologo --> UC5
+                    Psicologo --> UC7
+                    
+                    Paciente --> UC4
+                    Paciente --> UC7
+                    
+                    UC5 ..> UC6 : <<include>>
+                    UC1 ..> UC2 : <<extend>>
+                </div>
+            </div>
+            <div class="legend">
+                <p><strong>Legenda:</strong> Setas sólidas indicam associação direta. Setas tracejadas indicam dependência (include/extend).</p>
+            </div>
+        </div>
+
+        <!-- 2. Diagrama de Classes -->
+        <div class="section">
+            <h2>2. Diagrama de Classes</h2>
+            <p>Representa a estrutura estática do sistema, mostrando as entidades, seus atributos e os relacionamentos entre elas.</p>
+
+            <div class="diagram-container">
+                <div class="mermaid">
+                    classDiagram
+                    class Usuario {
+                        +int id
+                        +string nome
+                        +string email
+                        +string senhaHash
+                        +login()
+                        +logout()
+                    }
+
+                    class Psicologo {
+                        +string crp
+                        +string especialidade
+                        +valorHora
+                        +gerarRelatorio()
+                    }
+
+                    class Paciente {
+                        +string cpf
+                        +date dataNascimento
+                        +string responsavel
+                        +getHistorico()
+                    }
+
+                    class Prontuario {
+                        +int id
+                        +string queixaPrincipal
+                        +string anamnese
+                        +date dataCriacao
+                        +adicionarEvolucao()
+                        +bloquearAcesso()
+                    }
+
+                    class Agendamento {
+                        +int id
+                        +date dataHora
+                        +string status
+                        +string tipo (Presencial/Online)
+                        +confirmar()
+                        +cancelar()
+                    }
+
+                    class Pagamento {
+                        +float valor
+                        +string metodo
+                        +string status
+                        +processarPagamento()
+                    }
+
+                    Usuario <|-- Psicologo
+                    Usuario <|-- Paciente
+                    
+                    Psicologo "1" *-- "0..*" Prontuario : elabora
+                    Paciente "1" *-- "0..*" Prontuario : possui
+                    Psicologo "1" -- "0..*" Agendamento : realiza
+                    Paciente "1" -- "0..*" Agendamento : participa
+                    Agendamento "1" -- "0..1" Pagamento : gera
+                </div>
+            </div>
+            <div class="legend">
+                <p><strong>Legenda:</strong> <code>&lt;|--</code> Herança. <code>*--</code> Composição (forte). <code>--</code> Associação.</p>
+            </div>
+        </div>
+
+        <!-- 3. Diagrama de Sequência -->
+        <div class="section">
+            <h2>3. Diagrama de Sequência (Fluxo de Agendamento)</h2>
+            <p>Detalha a interação temporal entre os objetos durante o processo crítico de agendamento de uma consulta.</p>
+
+            <div class="diagram-container">
+                <div class="mermaid">
+                    sequenceDiagram
+                    participant P as Paciente
+                    participant UI as Interface Web
+                    participant API as Controller API
+                    participant DB as Banco de Dados
+                    participant Notif as Serviço de Notificação
+
+                    P->>UI: Seleciona Horário Disponível
+                    UI->>API: POST /agendamentos (dados)
+                    
+                    activate API
+                    API->>DB: Verificar disponibilidade
+                    DB-->>API: Horário Livre (True)
+                    
+                    API->>DB: Salvar Agendamento
+                    DB-->>API: ID do Agendamento
+                    
+                    API->>Notif: Enviar Confirmação (Email/WhatsApp)
+                    Notif-->>API: Enviado com Sucesso
+                    
+                    API-->>UI: Retorno 201 Created
+                    deactivate API
+                    
+                    UI->>P: Exibir Confirmação e Detalhes
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Diagrama de Atividades -->
+        <div class="section">
+            <h2>4. Diagrama de Atividades (Fluxo de Prontuário)</h2>
+            <p>Mostra o fluxo de trabalho lógico para a criação e assinatura de um prontuário clínico.</p>
+
+            <div class="diagram-container">
+                <div class="mermaid">
+                    flowchart TD
+                    Start([Início]) --> Login[Psicólogo faz Login]
+                    Login --> SelectPac[Selecionar Paciente]
+                    SelectPac --> CheckExist{Prontuário Existe?}
+                    
+                    CheckExist -- Não --> CreateNew[Criar Novo Prontuário]
+                    CheckExist -- Sim --> EditExist[Editar Prontuário Existente]
+                    
+                    CreateNew --> FillData[Preencher Anamnese e Queixa]
+                    EditExist --> FillData
+                    
+                    FillData --> SaveDraft[Salvar Rascunho]
+                    SaveDraft --> Review{Revisar Dados?}
+                    
+                    Review -- Não --> FillData
+                    Review -- Sim --> Sign[Assinar Digitalmente]
+                    Sign --> Lock[Bloquear Edição (Ético)]
+                    Lock --> End([Fim])
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        <p>Documentação gerada automaticamente para o projeto PsyCare &copy; 2023</p>
+    </footer>
+
+    <script>
+        // Inicialização do Mermaid
+        mermaid.initialize({ 
+            startOnLoad: true,
+            theme: 'default',
+            securityLevel: 'loose',
+        });
+    </script>
+</body>
+</html>
